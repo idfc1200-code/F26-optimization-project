@@ -1,4 +1,14 @@
 import numpy as np
+from dataclasses import dataclass
+
+@dataclass
+class Result:
+    x: np.ndarray
+    objective: list[float]
+    x_history: list[np.ndarray]
+    iterations: int
+    converged: bool
+
 
 class LASSO:
     """
