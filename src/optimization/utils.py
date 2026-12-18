@@ -8,6 +8,8 @@ results: словарь вида {"ISTA": ista_result, "FISTA": fista_result}.
 import matplotlib.pyplot as plt
 import numpy as np
 
+from src.optimization import LASSO
+
 
 def _get_axes(ax):
     if ax is None:
@@ -128,3 +130,55 @@ def plot_sparsity(results, *, threshold=1e-8, ax=None):
     ax.set_ylabel("Number of nonzero coordinates")
     ax.set_title(f"Sparsity (threshold = {threshold:g})")
     return _finish_plot(ax)
+
+
+def generate_lasso_problem(
+    m: int,
+    n: int,
+    sparsity: int,
+    condition_number: float = 10.0,
+    noise_std: float = 0.01,
+    lam: float = 0.1,
+    seed: int | None = None,
+):
+    """
+    Generate a synthetic LASSO problem:
+
+        min_x 0.5 * ||Ax - b||_2^2 + lam * ||x||_1
+
+    The condition number of A is controlled via its singular values.
+    """
+    if m < n:
+        raise ValueError("Require m >= n")
+    if not 0 <= sparsity <= n:
+        raise ValueError("Invalid sparsity")
+    if condition_number < 1:
+        raise ValueError("condition_number must be >= 1")
+    if noise_std < 0 or lam < 0:
+        raise ValueError("noise_std and lam must be non-negative")
+
+    rng = np.random.default_rng(seed)
+
+    # Generate orthogonal matrices
+    U, _ = np.linalg.qr(rng.standard_normal((m, n)))
+    V, _ = np.linalg.qr(rng.standard_normal((n, n)))
+
+    # Prescribe singular values
+    singular_values = np.geomspace(
+        1.0, 1.0 / condition_number, n
+    )
+
+    A = (U * singular_values) @ V.T
+
+    # Generate sparse ground-truth vector
+    x_true = np.zeros(n)
+    support = rng.choice(n, size=sparsity, replace=False)
+    x_true[support] = rng.standard_normal(sparsity)
+
+    # Generate observations
+    noise = noise_std * rng.standard_normal(m)
+    b = A @ x_true + noise
+
+    problem = LASSO(A, b, lam)
+
+    return problem, x_true
