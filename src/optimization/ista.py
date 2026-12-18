@@ -8,7 +8,9 @@ class ISTA(ProximalGradient):
         super().__init__(problem)
 
     def solve(self, x0, max_iter=1000, tol=1e-6):
-        self._reset()
+        if max_iter < 1:
+            raise ValueError("max_iter must be positive")
+                
         x = np.array(x0, dtype=float, copy=True)
 
         self.num_iter = 0
@@ -36,17 +38,12 @@ class ISTA(ProximalGradient):
         assert error is not None, "Error should be computed in the loop"
 
         return Result(
-            x=x,
-            objective=self.objective_history,
-            x_history=self.x_history,
+            x=x.copy(),
+            objective=self.objective_history.copy(),
+            x_history=[xi.copy() for xi in self.x_history],
             iterations=self.num_iter,
-            converged=error < tol 
+            converged=error < tol
         )
-    
-    def _reset(self):
-        self.objective_history.clear()
-        self.num_iter = 0
-        self.x_history.clear()
 
     def _step(self, x):
         step = self.problem.step_size
