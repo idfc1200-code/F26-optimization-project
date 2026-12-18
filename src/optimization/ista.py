@@ -1,6 +1,6 @@
 import numpy as np
-from proximal_grad import ProximalGradient
-from lasso import Result
+from .proximal_grad import ProximalGradient
+from .lasso import Result
 
 
 class ISTA(ProximalGradient):

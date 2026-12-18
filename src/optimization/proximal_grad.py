@@ -1,4 +1,4 @@
-from lasso import LASSO
+from .lasso import LASSO
 
 
 class ProximalGradient:
