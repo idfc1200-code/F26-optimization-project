@@ -8,7 +8,7 @@ results: словарь вида {"ISTA": ista_result, "FISTA": fista_result}.
 import matplotlib.pyplot as plt
 import numpy as np
 
-from src.optimization import LASSO
+from .lasso import LASSO
 
 
 def _get_axes(ax):
