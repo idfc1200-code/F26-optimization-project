@@ -148,14 +148,16 @@ def generate_lasso_problem(
 
     The condition number of A is controlled via its singular values.
     """
-    if m < n:
-        raise ValueError("Require m >= n")
+    if not all(isinstance(v, (int, np.integer)) for v in (m, n, sparsity)):
+        raise ValueError("m, n and sparsity must be integers")
+    if m < n or n < 1:
+        raise ValueError("Require m >= n >= 1")
     if not 0 <= sparsity <= n:
         raise ValueError("Invalid sparsity")
-    if condition_number < 1:
-        raise ValueError("condition_number must be >= 1")
-    if noise_std < 0 or lam < 0:
-        raise ValueError("noise_std and lam must be non-negative")
+    if not np.isfinite(condition_number) or condition_number < 1:
+        raise ValueError("condition_number must be finite and >= 1")
+    if not np.isfinite(noise_std) or noise_std < 0:
+        raise ValueError("noise_std must be finite and non-negative")
 
     rng = np.random.default_rng(seed)
 

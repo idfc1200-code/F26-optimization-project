@@ -8,10 +8,7 @@ class ISTA(ProximalGradient):
         super().__init__(problem)
 
     def solve(self, x0, max_iter=1000, tol=1e-6):
-        if max_iter < 1:
-            raise ValueError("max_iter must be positive")
-                
-        x = np.array(x0, dtype=float, copy=True)
+        x = self._initial_point(x0, max_iter, tol)
 
         self.num_iter = 0
         self.x_history = [x.copy()]

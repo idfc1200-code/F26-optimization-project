@@ -1,3 +1,5 @@
+import numpy as np
+
 from .lasso import LASSO
 
 
@@ -7,6 +9,9 @@ class ProximalGradient:
         self.num_iter = 0
         self.objective_history = []
         self.x_history = []
+
+    def _initial_point(self, x0, max_iter, tol):
+        return np.array(x0, dtype=float, copy=True)
 
     def solve(self, x0, max_iter=1000, tol=1e-6):
         raise NotImplementedError("Subclasses should implement this method.")
